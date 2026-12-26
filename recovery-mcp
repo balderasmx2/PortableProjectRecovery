@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PATH=/usr/bin:/bin
+exec .venv/bin/python -IB recovery_mcp.py "$@"

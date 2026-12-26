@@ -1,0 +1,14 @@
+.venv/
+runs/
+__pycache__/
+*.pyc
+models/
+editor.xml
+.env
+*.log
+*.zip
+*.mp4
+*.wav
+*.mov
+*.pdf
+*.psd

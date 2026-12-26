@@ -1,0 +1,8 @@
+numpy==2.4.4
+opencv-python-headless==4.13.0.92
+Pillow==12.2.0
+psd-tools==1.29.0
+reportlab==4.5.1
+pypdf==7.4.2
+zxing-cpp==3.2.2
+onnxruntime==1.32.0

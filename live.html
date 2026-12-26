@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Recovery • Live review</title>
+<style>
+*{box-sizing:border-box}body{background:#101316;color:#f1f4f6;font:14px/1.45 system-ui;margin:0}main{max-width:980px;margin:auto;padding:18px}header,.line,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #30363a;padding-bottom:13px}b{letter-spacing:-.35px}small,label,.mono,.tag{font:11px/1.4 monospace;letter-spacing:.5px;color:#a7b1ba}.tag{color:#bcf996}.icon{color:#baf887;margin-right:7px;font-size:18px}h1{font-size:24px;letter-spacing:-.8px;overflow-wrap:anywhere;margin:16px 0 3px}h2{font-size:16px;letter-spacing:-.3px;margin:0}p{color:#bfc6cd;margin:5px 0 0}.warning{color:#ffcb80}.box{background:#1b2025;padding:14px;border:1px solid #30383e;border-radius:12px;margin:15px 0}button,a{font:600 13px system-ui;color:#e6ebee;background:#21272d;border:1px solid #384048;border-radius:7px;cursor:pointer;padding:8px 12px;text-decoration:none}button:hover,a:hover{border-color:#baf887}button:disabled{opacity:.35;cursor:default}img{width:100%;display:block;border-radius:9px;background:#060708;aspect-ratio:32/9;margin:9px 0}nav{margin-top:17px}#track{display:flex;gap:2px;overflow-x:auto;margin:12px 0 4px}#track button{padding:0;height:22px;min-width:4px;background:#495661;border:0;border-radius:2px}#track button[data-probe=true]{background:#c39962}#track .on{background:#bcf996!important}#strip{display:flex;overflow-x:auto;gap:7px;padding:7px 0 12px}#strip button{padding:3px 3px 5px;min-width:85px;text-align:left;font:11px monospace;color:#d3dae0}#strip span{display:block;height:44px;background-size:200% 100%;background-position:right;border-radius:4px;margin-bottom:4px}#strip .on{border-color:#bcf996;color:#bcf996}#strip em{color:#ffcb80;font-style:normal}#strip::-webkit-scrollbar{height:5px}#strip::-webkit-scrollbar-thumb{background:#404950}summary{cursor:pointer;font-weight:600}#note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}footer{justify-content:start;flex-wrap:wrap;margin:13px 0}footer a:first-child{color:#14200e;background:#bcf996;border-color:#bcf996}#bar{display:flex;gap:5px;margin-top:10px}#bar span{flex:1;color:#aeb6be;font:11px monospace;border-top:3px solid #48545f;padding-top:5px}#bar .dark{border-color:#ffc47e;color:#ffc47e}#bar:empty{display:none}
+[hidden]{display:none!important}#monitor{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;margin:5px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:7px 0}
+.row button{padding:7px 10px}button.active,#play{background:#bcf996;color:#101316}
+#range{width:100%;accent-color:#bcf996;margin:3px 0}input[type=number]{width:65px;padding:7px;color:white;background:#111519;border:1px solid #495661;border-radius:5px}
+#frame{margin-left:auto}#saved{font-size:12px;color:#bcf996}#strip button[data-edit]{border-bottom:3px solid #bcf996}#strip button[data-edit=flag]{border-bottom-color:#ffc47e}
+details summary{padding:6px 0}.box{margin:10px 0;padding:10px}nav{margin-top:6px}
+#queue{margin:13px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#advance{background:#bcf996;color:#14200e;border:0;margin-left:auto;padding:9px 12px}
+#finding{color:#ffcf8a;font-size:13px;overflow-wrap:anywhere}
+#strip button{min-width:105px;max-width:105px;position:relative}
+#strip span{height:55px}#strip strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11px system-ui;color:#a7b1ba;margin-top:4px}
+#strip [data-finding] strong{color:#ffcb80}#strip [data-dark] strong{color:#ff948d}
+#strip button[data-edit]::after{content:attr(data-edit);position:absolute;right:4px;top:5px;background:#101316e8;color:#bcf996;padding:2px 4px;text-transform:uppercase}
+#strip button[data-edit=flag]::after{color:#ffcb80}
+#track button[data-finding]{background:#efa955}#track button[data-dark]{background:#ff8379}
+#track button.on{outline:1px solid white;outline-offset:-1px}
+</style><link rel="stylesheet" href="workspace.css">
+<main><header><b><span class="icon">◩</span>Project Recovery</b><span id="status" class="tag">● CONNECTING</span></header>
+<h1 id="title">Waiting for a master</h1><div class="mono" id="meta"></div>
+<section hidden id="board">
+<div id="queue"><b>Perplexity</b><small id="progress"></small><button id="advance">Review next finding →</button></div>
+<div class="box"><div class="line"><h2 id="lead"></h2><small class="warning">NEEDS REVIEW</small></div><p id="finding" hidden></p><p id="why"></p><div id="bar"></div></div>
+<div id="player">
+<div class="line"><b id="clip"></b><small id="mode"></small></div>
+<img id="monitor" alt="Preparing local preview">
+<input type="range" id="range" min="0" aria-label="Source frame">
+<div class="row"><button id="play">▶ Play</button><button id="minus">−1f</button><button id="plus">+1f</button><button id="loop">Loop cut</button><button id="audio">Sound off</button><small id="frame"></small></div>
+<div class="row"><button id="keep">Keep</button><button id="trim">Trim…</button><button id="flag">Flag</button><button id="reset">Reset</button><small id="saved"></small></div>
+<div hidden id="trims" class="row"><label>Head <input id="head" type="number" min="0" value="0"></label><label>Tail <input id="tail" type="number" min="0" value="0"></label><button id="apply">Save trim</button><small id="hint"></small></div>
+<small id="feedback"></small></div>
+<div id="strip"></div><button id="opening" style="margin-top:6px">↤ Opening · E001</button><div id="viewer">
+<nav><button id="back" aria-label="Previous cut">←</button><b id="position"></b><button id="next" aria-label="Next cut">→</button></nav>
+<details><summary>Compare outgoing / incoming</summary><img id="pair" alt="Last outgoing frame and first incoming frame">
+<div class="line"><label id="left"></label><label id="right"></label></div></details>
+<div id="track"></div><div class="line"><small>START</small><small class="warning">● MEASURED WINDOW</small><small id="end"></small></div>
+</div>
+<div class="box"><div class="line"><h2>Perplexity Local</h2><small id="review"></small></div><p id="action"></p><details id="details"><summary>Read original recommendation</summary><p id="note"></p></details></div>
+<footer id="exports"></footer><small>Source playback · Picture-only XML · No automatic clearance</small><p class="mono" id="id"></p></section></main>
+<script>
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
+let data,selected=1,prev='';
+function pending(){
+ return Object.keys(data.findings).filter(id=>!['keep','trim'].includes(data.edits[id]?.action))
+}
+function cue(i){
+ const id=data.cuts[i].id,info=data.findings[id],list=pending(),total=Object.keys(data.findings).length;
+ text('progress',data.note?(total?list.length+' of '+total+' open':'No linked findings'):'Waiting for review');
+ $('advance').disabled=!list.length;
+ $('finding').hidden=!info;
+ text('finding',info?(info.metric||info.label)+' — '+(info.cue.match(/\b(?:inspect|check|verify|confirm)\b.*/i)?.[0]||info.cue):'');
+}
+$('advance').onclick=()=>{
+ const list=pending(),all=Object.keys(data.findings),pos=all.indexOf(data.cuts[selected].id);
+ const id=all.slice(pos+1).find(x=>list.includes(x))||list[0];
+ if(!id)return;
+ const resume=loop&&playing;
+ show(data.cuts.findIndex(c=>c.id===id));
+ if(resume)play()
+};
+function show(i,move=true){
+ if(!data||i<0||i>=data.cuts.length)return;
+ cue(i);
+ if(i===0){
+ selected=0;if(move)jump(0);text('lead','Opening segment');text('why','First frame of the source. No incoming cut.');$('bar').replaceChildren();
+ $('viewer').querySelector('details').hidden=true;
+ text('position','E001 / 00:00:00:00');$('back').disabled=true;$('next').disabled=data.cuts.length===1;
+ document.querySelectorAll('#track .on,#strip .on').forEach(b=>b.classList.remove('on'));return
+ }
+ $('viewer').querySelector('details').hidden=false;
+ if(move)jump(i);selected=i;const c=data.cuts[i],f=c.start,n=c.end-f,check=data.checks[c.id]||[];
+ const dark=check.filter(x=>x.frame>=f&&x.frame<c.end&&x.percent_at_or_below_10>=99);
+ text('lead',dark.length===n&&c.end===data.count?'Check the near-black ending':c.id+' · '+n+' frames');
+ text('why',dark.length===n&&c.end===data.count?'F'+f+'–'+(c.end-1)+' · '+(1000*n/data.fps).toFixed(1)+' ms. Confirm the hold against the mix and delivery spec before trimming.':check.length?'Brightness sampled around this cut. Check motion and continuity by eye.':'Cut proposal only. Compare the outgoing and incoming frames.');
+ $('bar').replaceChildren();for(const x of check){const s=document.createElement('span');s.className=x.percent_at_or_below_10>=99?'dark':'';s.textContent='F'+x.frame+' · '+x.percent_at_or_below_10+'%';s.title='Pixels at gray level 10 or below';$('bar').append(s)}
+ if(check.length)$('bar').previousElementSibling.append(' Percentages show near-black pixels.');
+ text('position',c.id+'   /   '+c.tc);text('left','OUT  ·  F'+(f-1));text('right','IN  ·  F'+f);
+ $('pair').src=data.key+'/f'+f+'.jpg';$('back').disabled=false;$('next').disabled=i===data.cuts.length-1;
+ for(const id of ['track','strip']) Array.from($(id).querySelectorAll('button')).forEach((el,j)=>el.classList.toggle('on',j===i-1));
+ const strip=$('strip'),b=strip.children[i-1];strip.scrollLeft=b.offsetLeft-strip.offsetLeft-strip.clientWidth/2+b.clientWidth/2;
+}
+function draw(d){
+ $('board').hidden=!!d.waiting;text('title',d.name||'Waiting for a master');
+ if(d.waiting){stop();data=null;text('meta','Ready for Perplexity Local · Ask it to review the staged master.');return}
+ const same=data&&data.key===d.key;data=d;cue(0);
+ text('meta',d.cuts.length-1+' proposed cuts  ·  '+d.count+' frames  ·  '+d.fps+' fps  ·  '+(d.count/d.fps).toFixed(2)+' s');
+ text('id',d.key);text('end','F'+(d.count-1));text('review',d.note?'RECOMMENDATION SAVED':'IN PROGRESS');
+ text('action',d.note&&Object.keys(d.findings).length?Object.keys(d.findings).length+' linked findings in editorial order. RGB ranks use all incoming cuts, largest first. Original wording may differ.':d.note?d.note.split(/\.\s|\n/)[0].slice(0,160):'Waiting for the agent to record its recommendation…');
+ $('details').hidden=!d.note;text('note',d.note||'');if(!same)$('details').open=false;
+ $('viewer').hidden=d.cuts.length<2;$('opening').hidden=d.cuts.length<2;
+ for(const id of ['track','strip','exports'])$(id).replaceChildren();
+ let focus=1;
+ if(d.cuts.length>1){const opening=document.createElement('span');opening.title='Opening · F0';opening.style.cssText='background:#344049;border-radius:2px;flex:'+d.cuts[0].end;$('track').append(opening)}
+ d.cuts.slice(1).forEach((c,j)=>{
+ const measured=!!d.checks[c.id];if(c.end-c.start<d.cuts[focus].end-d.cuts[focus].start)focus=j+1;
+ for(const id of ['track','strip']){
+ const b=document.createElement('button');b.title=c.id+' · F'+c.start;b.onclick=()=>show(j+1);b.dataset.probe=measured;
+ const info=d.findings[c.id];
+ if(info){b.dataset.finding='1';b.title+=' · Priority '+(Object.keys(d.findings).indexOf(c.id)+1);b.title+=' · '+info.cue;if(d.checks[c.id]?.some(x=>x.frame===c.start&&x.percent_at_or_below_10>=99))b.dataset.dark='1'}
+ if(id==='strip'){const thumb=document.createElement('span');thumb.style.backgroundImage='url('+d.key+'/f'+c.start+'.jpg)';b.append(thumb,c.id+' ');if(measured){const mark=document.createElement('em');mark.textContent='●';b.append(mark)}
+ const tag=document.createElement('strong');tag.textContent=info?.label||(measured?'Measured':'No close check');b.append(tag)}
+ else b.style.flex=c.end-c.start;
+ $(id).append(b)}
+ });
+ const first=pending()[0];if(first)focus=d.cuts.findIndex(c=>c.id===first);
+ if(d.cuts.length>1)show(same?selected:focus,false);else{text('lead','One continuous segment');text('why','No hard cuts proposed.');$('bar').replaceChildren()}
+ syncPlayer(same,focus);
+ for(const [file,label] of [...(d.revision?[['editor.xml','Editor XML ↓'],['editor.json','Decisions']]:[]),['project.zip','Original ZIP ↓'],['timeline.xml','XML'],['cuts.edl','EDL'],['shots.csv','CSV']]){const a=document.createElement('a');a.textContent=label;a.href=d.key+'/'+file;a.download=file;$('exports').append(a)}
+}
+$('back').onclick=()=>show(selected-1);$('next').onclick=()=>show(selected+1);
+async function refresh(){try{const r=await fetch('live-state');if(!r.ok)throw Error();const s=await r.text();if(s!==prev){draw(JSON.parse(s));prev=s}text('status','● LIVE  /  LOCAL')}catch(e){text('status','OFFLINE · RETRYING')}setTimeout(refresh,2000)}
+</script><script src="player.js"></script><script src="workspace.js"></script></html>

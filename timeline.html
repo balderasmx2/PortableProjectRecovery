@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Recovery · Edit review</title>
+<style>
+*{box-sizing:border-box}body{background:#101419;color:#f3f5f6;font:15px system-ui;margin:0 auto;padding:24px;max-width:1340px}header,.bar,.row{display:flex;align-items:center;gap:10px}header{justify-content:space-between;margin-bottom:20px}b,small,output{font:600 12px monospace;letter-spacing:.06em;color:#8aebce}h1{font-size:28px;letter-spacing:-1px;margin:5px 0}p{color:#b4c0cb;margin:7px 0;line-height:1.5}main{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}section,aside,footer{background:#191f27;border:1px solid #303b47;border-radius:14px;padding:16px;min-width:0}video{width:100%;max-height:42vh;background:black;border-radius:7px}.bar{flex-wrap:wrap;margin-top:9px}button,input,select{font:inherit;color:inherit;background:#27313d;border:1px solid #414d5a;border-radius:6px;padding:8px 12px;min-width:0}button{cursor:pointer}button:hover,button.on{background:#a0f5d6;color:#101419}input{flex:1}output{font-size:15px;margin-left:auto}#list{max-height:30vh;overflow:auto}#list button{display:block;text-align:left;width:100%;margin-top:6px;font-size:14px}footer{margin:15px 0}.row{margin:4px 0;font:13px monospace}.row>span{width:90px}.lane{position:relative;flex:1;height:38px;border-radius:4px;overflow:hidden;background:#222f3a;display:flex;cursor:pointer}.lane button{overflow:hidden;white-space:nowrap;padding:0;border-radius:2px;font-size:11px;border-color:#191f27;background:#315b80}.lane button.on{background:#a0f5d6}.lane:after{content:'';position:absolute;top:0;bottom:0;left:var(--pos,0%);border-left:2px solid white;pointer-events:none}canvas{width:100%;height:100%}#notice{color:#ffca87}a{color:#a0f5d6} @media(max-width:790px){main{grid-template-columns:1fr}body{padding:10px}header{display:block}#list{max-height:170px}}
+</style>
+<header><div><b>PROJECT RECOVERY &nbsp; / &nbsp; LOCAL EDIT</b><h1 id="heading"></h1><p id="meta"></p></div><small>● &nbsp; EDITOR REVIEW REQUIRED</small></header>
+<main><section><video id="screen" playsinline preload="metadata" controls></video><div class="bar"><button id="back">−1f</button><button id="play">Play / pause</button><button id="next">+1f</button><select id="sound" aria-label="Monitor"></select><output id="clock"></output></div><p id="notice"></p></section>
+<aside><b>FIND A MOMENT</b><div class="bar"><input id="query" placeholder="Shot ID, voice or phrase"><select id="mode"><option>Cuts</option><option>Transcript</option><option>FX peaks</option></select></div><p id="help"></p><div id="list"></div></aside></main>
+<footer><b>SEQUENCE &nbsp; / &nbsp; CLICK TO SEEK</b><p id="active"></p><div id="tracks"></div><p id="tail"></p></footer>
+<section><b>TAKE THE EDIT TO PREMIERE PRO OR RESOLVE</b><p>Extract the entire ZIP first. Import 01_Edit.xml and relink to Media. To write exact links for this computer, paste the absolute path to the extracted Media folder below.</p>
+<div class="bar"><input id="folder" placeholder="D:\Edit\Media or /Volumes/Drive/Edit/Media"><select id="choice"></select><button id="export">Save linked XML</button></div><p id="result"></p><p>02_Dubbing uses M&amp;E alone. 03_Reference uses Mix alone. Check stereo routing, sync and the tail in your editor. Audio separation and speech are estimates. See START_HERE.txt.</p></section>
+<script>
+const s=EDIT_DATA,xml=XML_DATA,$=id=>document.getElementById(id),v=$('screen'),audio=new Audio(),parts=s.rate.split('/'),fps=+parts[0]/(parts[1]||1);
+let frame=0,solo=false;
+$('heading').textContent=s.name+' / Recovered sequence';
+$('meta').textContent=s.width+' × '+s.height+'   ·   '+fps.toFixed(3)+' fps   ·   '+s.frames+' frames   ·   '+s.cuts.length+' shots   ·   Stereo 48 kHz';
+$('tail').textContent='Original WAVs retain '+s.extra_samples+' samples beyond picture. All tracks start at zero. Preview sync is approximate. Check final timing in the NLE.';
+v.src=location.protocol==='file:'&&v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'Media/'+s.file:'Preview.webm';
+if(location.protocol.startsWith('http')){
+ const link=document.createElement('a');link.href='Edit.zip';link.download=s.name+'_Edit.zip';link.textContent='Download edit ZIP ↓';document.querySelector('header').append(link);
+ const notes=document.createElement('p');document.querySelector('footer').append(notes);
+ async function check(){try{const st=await (await fetch('notes')).json();notes.textContent=st.reason||'Awaiting Perplexity Local timeline review.';if(!st.recorded)setTimeout(check,4000)}catch{}}
+ check()
+}
+v.onerror=()=>{if(!v.src.endsWith('Preview.webm')){v.src='Preview.webm';return}$('notice').textContent='Cannot play picture. Extract the ZIP and use a browser with local video support.'};
+function seek(f){frame=Math.max(0,Math.min(s.frames-1,Math.floor(f)));v.currentTime=(frame+.1)/fps;if(solo)audio.currentTime=v.currentTime;draw()}
+function draw(){const c=s.cuts.find(c=>c.start<=frame&&frame<c.end);$('active').textContent=c.id+'   /   F'+c.start+' – '+(c.end-1)+'   ·   '+(c.end-c.start)+' frames   ·   '+c.tc;$('clock').textContent='F'+String(frame).padStart(4,'0');document.body.style.setProperty('--pos',frame/s.frames*100+'%');document.querySelectorAll('[data-id]').forEach(e=>e.classList.toggle('on',e.dataset.id===c.id))}
+function tick(){let f=Math.min(s.frames-1,Math.floor(v.currentTime*fps+.001));if(frame!==f){frame=f;draw()}if(solo&&!v.paused&&!v.seeking&&Math.abs(audio.currentTime-v.currentTime)>.09)audio.currentTime=v.currentTime;requestAnimationFrame(tick)}
+function monitor(){if(!solo)return;audio.currentTime=v.currentTime;audio.play().catch(()=>{$('notice').textContent='Playback blocked. Press play again or audition the WAV directly.'})}
+v.onplaying=monitor;v.onpause=v.onwaiting=v.onended=()=>audio.pause();v.onseeked=()=>{if(solo)audio.currentTime=v.currentTime};
+$('back').onclick=()=>{v.pause();seek(frame-1)};$('next').onclick=()=>{v.pause();seek(frame+1)};$('play').onclick=()=>v.paused?v.play():v.pause();
+for(let k of ['Master',...s.tracks,'ME','Mix','Dialogue_Clean'])$('sound').add(new Option(k,k));
+$('sound').onchange=()=>{audio.pause();const k=$('sound').value;solo=k!=='Master';v.muted=solo;if(solo){audio.src='Media/'+k+'.wav';if(!v.paused)monitor()}};
+function button(el,text,f,id){const b=document.createElement('button');b.textContent=text;b.onclick=()=>{v.pause();seek(f)};if(id)b.dataset.id=id;el.append(b);return b}
+for(const [i,k] of ['V1 Picture',...s.tracks].entries()){
+ let row=document.createElement('div');row.className='row';let label=document.createElement('span');label.textContent=k;let lane=document.createElement('div');lane.className='lane';row.append(label,lane);$('tracks').append(row);
+ if(!i){for(let c of s.cuts){let b=button(lane,c.end-c.start>40?c.id:'',c.start,c.id);b.style.width=(c.end-c.start)/s.frames*100+'%';b.title=c.id}}
+ else {let cv=document.createElement('canvas');cv.width=1260;cv.height=76;lane.append(cv);let p=cv.getContext('2d'),data=s.waveforms[k],peak=Math.max(.000001,...data);p.fillStyle=['','#81e4c7','#b2a3f5','#ffc084','#8798a5'][i];data.forEach((x,j)=>{let h=35*x/peak;p.fillRect(j*3,38-h,2,2*h+1)});lane.title='Individual peak scale';lane.onclick=e=>seek(e.offsetX/lane.clientWidth*s.frames)}
+}
+function rows(){let el=$('list');el.replaceChildren();let m=$('mode').selectedIndex;$('help').textContent=['Proposed boundaries · Verify by eye','Whisper draft · Verify words and voice groups','Attack peaks · Verify by ear'][m];
+ const add=(t,f,id)=>{if(t.toLowerCase().includes($('query').value.toLowerCase()))button(el,t,f,id)};
+ if(m===0)s.cuts.forEach(c=>add(c.id+'   ·   '+c.tc+'   /   '+(c.end-c.start)+'f',c.start,c.id));
+ if(m===1)s.draft.rows.forEach(q=>add(q.start.toFixed(2)+' s   ·   '+q.voice+'  /  '+q.text,q.start*fps));
+ if(m===2)s.cues.slice().sort((a,b)=>b.attack_peak_dbfs-a.attack_peak_dbfs).forEach(c=>add(c.id+'  ·  '+c.peak_s+' s   /   '+c.attack_peak_dbfs+' dBFS',c.start_sample/48000*fps));
+ if(!el.children.length)el.textContent='No matching rows.';draw()}
+$('mode').onchange=$('query').oninput=rows;rows();tick();
+for(let k of Object.keys(xml).sort())$('choice').add(new Option(k,k));
+$('export').onclick=()=>{let path=$('folder').value.trim().replaceAll('\\','/').replace(/\/+$/,'');if(/^[a-z]:\//i.test(path))path='/'+path;if(!path.startsWith('/')||path.startsWith('//')){$('result').textContent='Use a local absolute folder path.';return}
+let base='file://localhost'+path.split('/').map(x=>encodeURIComponent(x).replace('%3A',':')).join('/')+'/';
+let k=$('choice').value,blob=new Blob([xml[k].replaceAll('file://localhost/Media/',base)],{type:'application/xml'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=k+'_linked.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('result').textContent='Confirm that the folder contains '+s.file+' and all WAVs before import.'}
+</script></html>

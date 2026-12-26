@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portable Project Recovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101217;color:#f3f4f9;font:15px/1.5 Ubuntu,system-ui,sans-serif;--lime:#c0fa79;--br:#323640;--dim:#aeb4c1}header,main{width:94%;max-width:1460px;margin:auto}header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:18px 0;border-bottom:1px solid var(--br);margin-bottom:30px}header b{font-size:18px;display:flex;gap:12px;align-items:center}header svg{color:var(--lime)}button,a,select,input{font:inherit;color:inherit;background:#252934;border:1px solid #414752;border-radius:7px;padding:10px 14px;cursor:pointer;text-decoration:none;font-weight:500}button:hover,a:hover{border-color:var(--lime)}button:disabled{opacity:.5}select{max-width:180px}strong,.label{color:var(--lime)}.label,small,.time{font:12px/1.55 'Ubuntu Mono',monospace;letter-spacing:.04em}small,.time,p{color:var(--dim)}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4.6vw,74px);line-height:1.04;letter-spacing:-.04em;margin:20px 0}h2{font-size:clamp(22px,2vw,33px);letter-spacing:-.025em;overflow-wrap:anywhere}h3{font-size:17px}p{margin:10px 0 18px}.primary{background:var(--lime);border-color:transparent;color:#152000;font-weight:700}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px}section,aside>div{border:1px solid var(--br);border-radius:13px;padding:18px;background:#191c23;margin-bottom:15px}.controls{justify-content:flex-start}.buttons button,.controls button{padding:7px 11px;font-size:14px}.buttons{display:flex;gap:4px}.active{color:var(--lime);border-color:#689b44;background:#223123}.screens{display:flex;gap:3px;margin:14px 0 10px}.screen{flex:1;overflow:hidden;background:#0e1016}.screen img{display:block;width:300%;max-width:none;aspect-ratio:1440/270}.screen span{display:block;padding:7px 12px;font:12px monospace;color:#d5d9e2}.screen:nth-child(2) img{margin-left:-100%}.screen:nth-child(3) img{margin-left:-200%}input[type=range]{accent-color:var(--lime);padding:0;flex:1;min-width:120px}.blocks{display:flex;gap:2px;margin:8px 0}.blocks button{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;border-radius:5px;padding:10px 0;text-indent:10px;background:#233a48;border:1px solid #34596d;color:#c0ebff;font-size:13px}.blocks button.active{border-color:var(--lime)}.blocks button.warn{color:#ffc380;background:#472e29}.blocks button.graph{background:#493456;color:#f1c7ff;border-color:#76518b}.track{padding-top:10px}.card{display:block;width:100%;text-align:left;margin:8px 0;background:#20242c;font-size:14px;overflow-wrap:anywhere}.card small{display:block;margin:3px 0}.warning{color:#ffc580}.drag{display:block;background:#baafff;color:#191232;cursor:grab;text-align:center;margin:10px 0}#status{color:#ffd093;margin:14px 0}#waiting{padding:85px 0}#landing{padding:6vh 0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}#landing p{font-size:18px;max-width:535px}#landing svg{width:100%}.hint{font-size:13px}.edit{display:flex;gap:6px;margin:10px 0}.edit input{min-width:0;width:100%;background:#101217;cursor:text}.edit button{white-space:nowrap}#review{white-space:pre-wrap;overflow-wrap:anywhere}footer{border-top:1px solid var(--br);padding:20px 0 45px} [hidden]{display:none!important}
+@media(max-width:960px){.layout,#landing{grid-template-columns:1fr}#landing{padding:10px 0 60px}.screens{flex-direction:column}header{margin-bottom:12px}.layout{gap:0}section{padding:12px}}
+#pair{width:100%;display:block;border-radius:5px;margin:12px 0}#markers{display:flex;gap:2px;margin:16px 0}#markers button{border:0;min-width:1px;padding:0;height:36px;border-radius:3px;background:#33657b}#markers button:nth-child(even){background:#47899a}#markers button.active{background:var(--lime)}#shots{overflow:auto;max-height:430px}#shots .active{border-color:var(--lime)}#splitPanel h3{margin-bottom:6px}.splitMode aside{display:flex;flex-direction:column}.splitMode aside>div:last-child{order:-1}
+
+#artForm{border-top:1px solid var(--br);margin:18px 0;padding-top:18px}#artForm p{font-size:14px;margin:6px 0}#artForm input{max-width:42%;min-width:0;flex:1;font-size:14px;cursor:text}#artControls{margin-bottom:14px}.designMode aside{display:flex;flex-direction:column}.designMode aside>div:last-child{order:-1}#designList{max-height:405px;overflow:auto;padding-right:5px}
+#designList .card:hover,#designList .active{border-color:var(--lime)}.canvas{position:relative;width:100%;margin:12px auto}.canvas img{width:100%;display:block}#highlight{position:absolute;border:2px solid #ffbd60;box-shadow:0 0 0 1px #16151f;border-radius:2px;pointer-events:none}#editSpec{margin:8px 0;overflow-wrap:anywhere}#proofInfo{margin:12px 0;color:var(--lime)}#previewPane{max-width:950px;margin:auto}#designNotes{overflow-wrap:anywhere}#designNotes p{margin:4px 0;font-size:14px}#status{overflow-wrap:anywhere}
+#pub{border-top:1px solid var(--br);padding:14px 0}#pub .row{margin:8px 0}#pub p{font-size:14px;margin:5px 0}#bookImage{display:block;width:100%;max-height:62vh;object-fit:contain}#pages{max-height:46vh;overflow:auto}#excerpt{white-space:pre-wrap;overflow-wrap:anywhere}#desk.designMode .layout{display:flex;align-items:flex-start}#desk.designMode .layout>div{flex:1;min-width:0}#desk.designMode aside{width:min(38%,390px)}@media(max-width:850px){#desk.designMode .layout{flex-direction:column}#desk.designMode aside{order:-1;width:100%}#desk.designMode .layout>div{width:100%}#pages,#designList{max-height:140px}}
+#sendBar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}#sendBar .drag{font-size:18px;font-weight:700;padding:14px 26px;border-radius:12px;margin:0}#sendBar small{max-width:400px}#assets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}#assets img{width:130px;max-height:125px;object-fit:contain;display:block}#assets article{flex:1 1 180px;white-space:pre-wrap;overflow-wrap:anywhere}#assets a{font-size:12px}#review{white-space:pre-wrap;overflow-wrap:anywhere}
+#mixer .row{margin:16px 0}#mixer input{accent-color:#bbfa75;min-width:50px}#pages a{display:block;margin-bottom:14px}#press{border:1px solid var(--br);padding:16px;border-radius:14px;margin:18px 0}#press h3{margin:0}#press input{flex:1;min-width:0}#press .controls{margin:12px 0}#leads{max-height:320px;overflow:auto}#leads article{margin:8px 0;padding:10px 16px;background:#202531;border-left:3px solid #ffbc68;border-radius:4px;overflow-wrap:anywhere}#leads mark{color:#18181d;background:#ffd79f;padding:0 3px}#leads strong{color:var(--lime)}#leads small{display:block}@media(max-width:680px){
+header{padding:10px 0}header b{font-size:16px}#desk h2{font-size:25px}
+#desk.designMode aside{order:1}#desk.designMode .layout>div{order:0}
+#desk .controls{gap:7px;justify-content:flex-start}#desk button,#desk input,#desk a{max-width:100%;min-width:0}
+#desk #sendBar .drag{width:100%;text-align:center}#summary{font-size:13px}
+#bookPanel:has(#agentEdit) #leads{order:2}#bookPanel:not([hidden]):has(#agentEdit){display:flex;flex-direction:column}
+#bookPanel:has(#agentEdit) #assets{order:1}#bookPanel:has(#agentEdit) #bookLimits{order:4}
+#bookPanel:has(#agentEdit) #excerpt{order:3}#agentEdit{padding:12px;background:#182a26;border-radius:12px}
+#agentEdit audio{width:100%}#agentEdit small{overflow-wrap:anywhere}
+}
+</style><link rel="stylesheet" href="workspace.css">
+<header><b><svg width="31" height="30" viewBox="0 0 31 30" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="12" width="19" height="15" rx="2"/><path d="M6 9V6H25V21H24M11 3V1H30V16H28M9 16L15 19.5L9 23Z"/></svg>Portable Project Recovery</b><div class="controls"><small>● LOCAL</small><select aria-label="Recent projects" id="recent"><option value="">Recent projects</option></select><button id="new">+ New recovery</button></div></header>
+<main>
+<div id="status" role="status"></div>
+<div id="landing"><div><div class="label">01 &nbsp; / &nbsp; VIDEO + MOTION GRAPHICS + DESIGN</div><h1>Lost the project?<br>Start with<br>the <strong>render.</strong></h1>
+<p>Rebuild a cut, recover a moving title or revise a flattened design. Choose the material you have.</p>
+<div class="controls"><button class="primary" id="demo">Try the travel spot →</button><button id="pick">Master + rushes</button><button id="split">Master only →</button></div>
+<p class="hint" style="font-size:14px">Master only finds cuts in one video up to 15,000 frames. For source matching, choose a master and 1–12 original clips of the same size and rate, 5–600 frames each. Picture only.</p>
+<div style="padding:18px;background:#19242a;border:1px solid #425657;border-radius:14px;margin-bottom:20px"><h3>Documentary Intelligence</h3><p>Search interviews, compare takes and build a paper edit with Perplexity. Download proxies, EDL, XML and subtitles.</p><div class="controls"><select id="docLang" aria-label="Speech language"><option value="auto">Auto language</option><option value="es">Spanish</option><option value="en">English</option></select><label><input type="checkbox" id="editorial"> Editorial Intelligence · word cuts &amp; audio checks</label><label>Min s <input id="docMin" type="number" min="0" max="86400" style="width:5em"></label><label>Max s <input id="docMax" type="number" min="1" max="86400" style="width:5em"></label><button class="primary" id="docPick">Choose sources →</button></div><small>1–12 clips · 30 min each · 60 min total · Local processing</small></div><div class="row"><h3>Separate an excerpt</h3><select id="passMode" aria-label="Separation method"><option value="archive">TIGER + Kim Vocal 2</option><option value="tiger">TIGER only</option></select><button class="primary" id="archivePick">Separate a mix →</button></div>
+<p>Recover dialogue, music and effects from a video or mix. Audition M&amp;E for dubbing. Select a documentary excerpt in seconds from file start. Estimates only · local CPU.</p><div class="controls"><label>Start (s) <input type="number" id="audioIn" min="0" value="0" step="0.01" required style="width:7em"></label><label>Length up to (s) <input type="number" id="audioLength" min="0.5" max="60" value="60" step="0.01" required style="width:6em"></label></div>
+<div class="row"><h3>Stereo tools</h3><button id="audioPick">Choose mix or video →</button></div><small>0.5–60 seconds · Listen to center, remainder and attack passes. Export a new mix.</small><div id="press"><div class="row"><h3>Print QC</h3><button id="pressDemo">Try a proof →</button></div>
+<p>Check copy, brand names, prices, contacts and codes. Inspect PDF fonts, color, image quality and margins. Compare revisions and download a marked proof.</p>
+<div class="controls"><select id="lang" aria-label="Dictionary"><option value="es_MX">Spanish · Mexico</option><option value="en_US">English · US</option></select><input id="allow" maxlength="160" placeholder="Approved spelling, e.g. SIERRA" aria-label="Approved terms"></div>
+<div class="controls"><label>Min ppi <input id="ppi" type="number" value="300" min="1" max="2400" style="width:6em"></label><label>Bleed mm <input id="bleed" type="number" value="3" step="0.1" min="0" max="50" style="width:5em"></label><label>Safe mm <input id="safe" type="number" value="5" step="0.1" min="0" max="50" style="width:5em"></label></div>
+<button id="pressCompare">Compare PDFs · current then previous</button> <button class="primary" id="pressPick">Check PDF or artwork →</button> <small>Scans use English OCR</small></div><div id="pub"><h3>Catalogs &amp; books</h3><p>Recover text from each PDF page. Compare SKU prices or find repeated pages and chapter headings.</p>
+<div class="row"><button id="catalogPick">Choose catalog PDF</button><button id="catalogSample">Try catalog →</button></div>
+<div class="row"><button id="bookPick">Choose book PDF</button><button id="bookSample">Try book →</button></div></div>
+<div id="artForm"><div class="row"><h3>Artwork recovery</h3><button id="poster">Try the $999 poster →</button></div>
+<p>PSD, PSB, PDF (first page), PDF-compatible AI or a still image. Enter an optional copy change, or leave both fields blank to inspect.</p>
+<div class="controls"><input id="oldText" aria-label="Current text" placeholder="Current text" maxlength="64"><input id="newText" aria-label="Replacement text" placeholder="New text" maxlength="64"><button id="artPick">Choose design</button></div>
+</div></div>
+<svg viewBox="0 0 540 430" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#135670"/><stop offset="1" stop-color="#8bd2ba"/></linearGradient></defs><rect width="540" height="304" rx="14" fill="url(#sky)"/><circle cx="310" cy="119" r="63" fill="#ffdf9f"/><path d="M0 166L124 105L233 193L370 108L480 174L540 145V293H0" fill="#255f68"/><path d="M0 246L127 171L240 247L406 142L540 212V300H0" fill="#143749"/><path d="M0 234L320 287L540 206V304H0" fill="#0b202c"/><path d="M0 49L540 125M410 106V140" stroke="#18192a" stroke-width="3"/><rect x="378" y="127" width="65" height="42" rx="9" fill="#fd6646"/><path d="M384 144H437" stroke="#102531" stroke-width="14"/><text x="63" y="192" fill="white" font-weight="700" font-size="69">$999</text><g fill="none" stroke="#c0fa79" stroke-width="2"><path d="M52 153V128H80M52 180V205H80M210 128H236V153M210 205H236V180"/></g><rect x="271" y="325" width="205" height="32" fill="#584173" rx="5"/><path stroke="#d9b2ff" stroke-width="2" d="M287 349L462 334"/><g fill="#244452"><rect y="365" width="195" height="47" rx="5"/><rect x="198" y="365" width="109" height="47" rx="5"/><rect x="310" y="365" width="230" height="47" rx="5"/></g><path stroke="#c0fa79" stroke-width="2" d="M360 317V425"/><text x="2" y="346" font-size="13" fill="#aeb4c1" font-family="monospace">SAMPLE / 96 FRAMES</text></svg></div>
+<div id="waiting" hidden><div class="label">RECOVERING PROJECT</div><h2 id="progress">Starting…</h2><p>Keep this tab open. Originals stay untouched.</p></div>
+<div id="desk" hidden>
+<div class="row"><div><small id="id"></small><h2 id="name"></h2></div><div class="controls"><a id="movie" download="reconstruction.mp4">Preview MP4 ↓</a><a id="annotated" hidden download="Print-review.pdf">Marked PDF ↓</a><a class="primary" id="project" download>Project files ↓</a></div></div>
+<div id="sendBar"><a class="drag" draggable="true" id="agent">Drag to Perplexity ↗</a><small id="instructions">Drop in Local chat and send. Only the case ID and task travel. Return here for the recommendation.</small><button id="again" hidden>Review recorded · Start a new review →</button></div><p id="summary"></p>
+<div class="layout"><div>
+<section hidden id="bookPanel"><h3 id="pageTitle"></h3><div id="leads"></div><div id="mixer" hidden></div><div id="assets"></div><img id="bookImage" alt="Selected PDF page"><p id="excerpt"></p><small id="bookLimits"></small></section><section hidden id="designPanel">
+<div id="artControls" class="row"><h3>Design proof</h3><div class="buttons"><button id="sourceBtn">Original</button><button id="proofBtn" hidden>Revision</button></div></div>
+<div id="previewPane"><div class="canvas"><img id="artImage" alt="Design under review"><div id="highlight" hidden></div></div></div>
+<div class="row"><small id="pickInfo"></small><a id="proofLink" class="primary" download="Design-proof.zip" hidden>PSD + SVG + PNG ↓</a></div>
+<div id="proofInfo"></div><div id="designNotes"></div></section>
+<section id="splitPanel" hidden>
+<div class="row"><h3>Cut review</h3><div class="controls"><button id="back">‹ Previous</button><button id="forward">Next ›</button></div></div>
+<div id="pairView"><img id="pair" alt="Adjacent frames at selected boundary"><div class="row"><small id="before"></small><small id="after"></small></div></div>
+<div id="markers"></div><div class="controls" id="priority"></div>
+<div class="row"><b id="cutname"></b><small id="range"></small></div>
+<p>Each segment references the same flattened master. Keep it connected. Inspect flashes, dissolves and false cuts before editing.</p>
+<div class="controls"><a id="xml" download="timeline.xml">XML ↓</a><a id="edl" download="cuts.edl">EDL ↓</a><a id="csv" download="shots.csv">Shot list ↓</a></div>
+<p class="hint">Picture only. Import XML in Resolve and check relinking and frame offsets. Keep the original mix intact on a separate audio track.</p>
+</section>
+<section><div class="row"><h3>Picture review</h3><div class="buttons"><button id="ab" class="active">Compare</button><button id="diff">Difference ×4</button></div></div>
+<div class="screens"><div class="screen"><img alt="Master"><span>01 / FLATTENED MASTER</span></div><div class="screen"><img alt="Reconstruction"><span>02 / RECONSTRUCTION</span></div><div class="screen" hidden><img alt="Difference"><span>ABSOLUTE DIFFERENCE ×4</span></div></div>
+<div class="controls"><button id="prev">‹</button><button id="play">Play</button><button id="next">›</button><input type="range" aria-label="Record frame" id="seek" min="0" value="0"><span id="frame" class="time"></span></div></section>
+<section><div class="row"><h3>Recovered timeline</h3><small>Click a clip to inspect</small></div>
+<div class="track"><small>V2 &nbsp; / &nbsp; GRAPHICS</small><div class="blocks" id="titles"></div></div>
+<div class="track"><small>V1 &nbsp; / &nbsp; SOURCE CUTS</small><div id="cuts" class="blocks"></div></div>
+<div id="info" class="hint"></div></section>
+<section><h3>Export notes</h3><p class="hint">Picture XML · After Effects JSX · Nuke script · Fusion text nodes · Houdini 2D tracks · JSON. Keep originals in place. The package contains local paths. Check host imports, framing and typography before use.</p><small>Experimental · No audio · No approval</small></section>
+</div><aside><div id="bookSide" hidden><div class="label">PAGE INDEX</div><div id="pages"></div></div><div id="designSide" hidden><div class="label">DESIGN INVENTORY</div><div id="editSpec"></div><div id="designList"></div></div><div id="segments" hidden><div class="label">PICTURE SEGMENTS</div><div id="shots"></div></div>
+<div><div class="label">TEXT LAYERS</div><div id="graphics"></div></div>
+<div><div class="label">SOURCE MATCHES</div><div id="matches"></div></div>
+<div><div class="label">PERPLEXITY LOCAL</div><p class="hint" id="coverage" hidden></p><div id="review"></div></div>
+</aside></div></div>
+<footer><small>Local workstation &nbsp; / &nbsp; Estimates require editor review &nbsp; / &nbsp; Source out points are exclusive</small></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let key='',data,timer,clock
+function stop(){clearInterval(clock);clock=null;$('play').textContent='Play'}
+function show(id){for(let name of ['landing','desk','waiting'])$(name).hidden=name!==id}
+function create(parent,tag,text,cls){let el=document.createElement(tag);el.textContent=text;el.className=cls||'';$(parent).append(el);return el}
+function jump(frame){
+ const i=Math.max(0,Math.min(frame,data.frames_checked-1))
+ $('seek').value=i;$('frame').textContent='F'+String(i).padStart(3,'0')+' / '+(data.frames_checked-1)
+ document.querySelectorAll('.screen img').forEach(im=>im.src=key+'/f'+i+'.jpg')
+ let c=data.cuts.find(c=>i>=c.start&&i<c.end)
+ $('info').textContent=c.status==='matched'?c.id+' · '+c.source+' F'+(c.src_in+i-c.start)+' · '+(c.transform[0]*100).toFixed(2)+'% scale · '+c.mae+' mean absolute error (8-bit preview)':c.reason+' · Gap left for review'
+ document.querySelectorAll('#cuts button').forEach(b=>b.classList.toggle('active',b.dataset.id===c.id))
+}
+$('prev').onclick=()=>jump(+$('seek').value-1);$('next').onclick=()=>jump(+$('seek').value+1)
+$('seek').oninput=()=>jump(+$('seek').value)
+$('play').onclick=()=>{if(clock)return stop();$('play').textContent='Pause';let t=performance.now(),i=+$('seek').value;clock=setInterval(()=>jump((i+Math.floor((performance.now()-t)*data.fps/1000))%data.frames_checked),1000/data.fps)}
+function difference(on){document.querySelectorAll('.screen').forEach((e,i)=>e.hidden=on?i!==2:i===2);$('ab').classList.toggle('active',!on);$('diff').classList.toggle('active',on)}
+$('diff').onclick=()=>difference(true);$('ab').onclick=()=>difference(false)
+function renderSplit(s){
+ const count=s.cuts.length
+ $('project').href=key+'/project.zip'
+ $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task)
+ for(const [id,file] of Object.entries({xml:'timeline.xml',edl:'cuts.edl',csv:'shots.csv'}))$(id).href=key+'/'+file
+ $('summary').textContent='Master only · '+(count-1)+' proposed cuts · '+count+' segments · '+s.frames_checked+' frames · Needs review'
+ $('shots').replaceChildren();$('markers').replaceChildren()
+ let index=0
+ function select(j){
+  if(j<0||j>=count)return
+  index=j;let c=s.cuts[j],f=c.start
+  $('back').disabled=j===0;$('forward').disabled=j===count-1
+  $('pairView').hidden=!j
+  if(j)$('pair').src=key+'/f'+f+'.jpg'
+  $('before').textContent='OUTGOING  /  F'+(f-1);$('after').textContent='INCOMING  /  F'+f
+  $('cutname').textContent=c.id+'  ·  '+c.tc+' NDF'
+  $('range').textContent='F'+f+'–'+(c.end-1)+'  /  '+(c.end-f)+' frames'
+  for(const id of ['markers','shots'])Array.from($(id).children).forEach((el,i)=>el.classList.toggle('active',i===j))
+  const el=$('shots').children[j],box=$('shots')
+  if(el.offsetTop-box.firstChild.offsetTop<box.scrollTop||el.offsetTop-box.firstChild.offsetTop+el.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=el.offsetTop-box.firstChild.offsetTop
+ }
+ s.cuts.forEach((c,i)=>{
+  let b=create('shots','button',c.id+'    ·    '+c.tc+'    ·    '+(c.end-c.start)+'f','card')
+  let m=create('markers','button','');m.title=c.id+' · F'+c.start;m.setAttribute('aria-label',m.title)
+  m.style.flex=c.end-c.start
+  b.onclick=m.onclick=()=>select(i)
+ })
+ $('back').onclick=()=>select(index-1);$('forward').onclick=()=>select(index+1)
+ $('priority').replaceChildren()
+ if(s.summary){
+  const picks=[['Shortest',s.summary.shortest],...s.summary.lowest_changes.map(id=>['Low change',id])]
+  for(let [label,id] of picks){
+   const idx=s.cuts.findIndex(c=>c.id===id)
+   const b=create('priority','button',label+' · '+id)
+   b.onclick=()=>select(idx)
+  }
+  $('priority').style.marginBottom='14px'
+ }
+ show('desk');select(count>1?1:0)
+}
+function artVersion(revised){
+ $('sourceBtn').classList.toggle('active',!revised);$('proofBtn').classList.toggle('active',revised)
+ $('artImage').src=key+(revised?'/proof.png':'/original.png')
+}
+function proofReady(v){
+ $('proofBtn').hidden=$('proofLink').hidden=false
+ $('proofLink').href=key+'/proof.zip'
+ $('proofInfo').textContent=v.changed_pixels.toLocaleString()+' pixels changed · '+v.outside_changed+' outside the patch · PNG preview only. Inspect the type before use. PSD layers are raster. SVG replacement text is editable.'
+ artVersion(true)
+}
+function renderDesign(s){
+ const m=s.items.M
+ $('id').textContent=key+'  /  '+m.kind+'  /  '+m.width+' × '+m.height+' px'
+ $('name').textContent=m.name;$('summary').textContent=s.layers.length+' document layers · '+s.text.length+' text candidates · Needs review'
+ $('project').href=key+'/project.zip';$('project').textContent='Source inventory ↓'
+ $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task)
+ $('editSpec').textContent=s.request?s.request.from+' → '+s.request.to+' · '+(s.eligible?'Eligible for a proof':'Inspection only'):'Inspection only'
+ $('sourceBtn').onclick=()=>artVersion(false);$('proofBtn').onclick=()=>artVersion(true)
+ $('proofInfo').textContent='';$('proofLink').hidden=$('proofBtn').hidden=$('highlight').hidden=true
+ $('pickInfo').textContent='Select an item to locate it.';$('designList').replaceChildren();$('designNotes').replaceChildren()
+ $('previewPane').style.maxWidth=Math.min(950,Math.round(620*m.width/m.height))+'px'
+ for(const note of s.warnings)create('designNotes','p',note)
+ const sorted=[...s.layers,...s.text].sort((a,b)=>Number(b.id===s.eligible)-Number(a.id===s.eligible))
+ for(const a of sorted){
+   let b=create('designList','button',a.id+' · '+(a.name||a.text),'card')
+   b.dataset.ref=a.id;let sub=document.createElement('small');sub.textContent=a.kind?a.kind+' · '+(a.visible?'visible':'hidden'):(a.origin+(a.confidence===undefined?'':' · '+a.confidence+'%')+(a.id===s.eligible?' · requested':''))
+   b.append(sub);b.onclick=()=>{
+    for(const t of $('designList').children)t.classList.toggle('active',b===t)
+    const [l,t,r,u]=a.patch||a.box
+    $('highlight').hidden=!(r>l&&u>t)
+    Object.assign($('highlight').style,{left:Math.max(0,l/m.width*100)+'%',top:Math.max(0,t/m.height*100)+'%',width:Math.max(0,(Math.min(r,m.width)-Math.max(l,0))/m.width*100)+'%',height:Math.max(0,(Math.min(u,m.height)-Math.max(0,t))/m.height*100)+'%'})
+    $('pickInfo').textContent=a.id+' · '+(r-l)+' × '+(u-t)+' px · '+(a.kind||a.origin)
+   }
+ }
+ $('designList').firstChild?.click()
+ artVersion(false)
+ show('desk')
+}
+for(const kind of ['catalog','book']){
+ $(kind+'Pick').onclick=()=>start([kind,'pick'])
+ $(kind+'Sample').onclick=()=>start([kind,'sample'])
+}
+let disposeAudio=()=>{}
+$('archivePick').onclick=()=>{if($('audioIn').reportValidity()&&$('audioLength').reportValidity())start([$('passMode').value,+$('audioIn').value,+$('audioLength').value])}
+$('audioPick').onclick=()=>start(['audio'])
+function audioDesk(s){
+ $('desk').classList.remove('splitMode')
+ for(const el of document.querySelectorAll('.layout>div>section,aside>div:not(:last-child)'))el.hidden=true
+ $('bookSide').hidden=$('bookPanel').hidden=false
+ $('movie').hidden=true
+ $('assets').replaceChildren()
+ $('id').textContent=key+' / AUDIO · M'
+ $('name').textContent=s.items.M.name
+ $('summary').textContent=s.seconds.toFixed(2)+' s · 48 kHz / 24-bit · '+s.common_gain_db+' dB common gain · '+s.maximum_sample_error+(s.ai?' sample error including Residual':' sample error on recombination')
+ $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task)
+ $('project').href=key+'/project.zip';$('project').textContent='WAV tracks + cues ↓'
+ $('pageTitle').textContent=s.ai?'AI stems · '+s.model:'Audition the mix'
+ $('leads').replaceChildren();$('bookImage').hidden=true
+ $('excerpt').textContent='Stereo side level '+s.side_relative_db+' dB relative to the mix. '+s.warnings.slice(3).join(' ')
+ $('bookLimits').textContent=s.warnings.slice(0,3).join(' ')
+ $('pages').replaceChildren()
+ $('bookSide').firstElementChild.textContent='POSSIBLE SFX · AUDITION ATTACKS'
+ $('mixer').hidden=false
+ const id=key, names=s.ai?['Dialogue','Music','Effects']:['Center','Remainder','Attacks'],controls=[]
+ const panel=$('mixer');panel.replaceChildren()
+ let ctx,buf,nodes=[],gains=[],running=false,offset=0,origin=0,dead=false
+ const direct=document.createElement('audio')
+ direct.controls=true;direct.preload='none';direct.style.width='100%'
+ if(s.ai){
+  const fallback=create('mixer','div','','direct')
+  const label=document.createElement('small')
+  label.textContent='Listen directly · WAV'
+  const buttons=document.createElement('div');buttons.className='controls'
+  const select=name=>{
+   pause();direct.pause();direct.src=id+'/'+name+'.wav';label.textContent='Direct WAV · '+name
+   for(const b of buttons.children)b.classList.toggle('primary',b.dataset.name===name)
+   direct.play().catch(()=>label.textContent='Press Play below or download '+name+'.wav')
+  }
+  for(const name of ['Dialogue','Music','Effects','ME','Mix']){
+   const b=document.createElement('button');b.dataset.name=name;b.textContent='▶ '+(name==='ME'?'M&E':name)
+   b.onclick=()=>select(name);buttons.append(b)
+  }
+  direct.onplay=()=>pause()
+  direct.src=id+'/Dialogue.wav'
+  fallback.append(label,buttons,direct)
+  if(s.parent){
+    const old=document.createElement('a');old.href='./#'+s.parent;old.textContent='Compare first pass';fallback.append(old)
+  }
+ }
+ const wave=create('mixer','canvas','')
+ wave.width=960;wave.height=128;wave.title='Seek in the original mix'
+ const pen=wave.getContext('2d')
+ let peaks=[]
+ function waveform(){
+  pen.clearRect(0,0,960,128)
+  peaks.forEach((v,j)=>{pen.fillStyle=j/320<=offset/s.seconds?'#bcf996':'#638183';pen.fillRect(3*j,64-v,2,2*v)})
+  pen.fillStyle='#ffbb77';s.cues.forEach(c=>pen.fillRect(c.peak_s/s.seconds*960,0,3,17))
+  pen.fillStyle='#fff';pen.fillRect(offset/s.seconds*960,0,2,128)
+ }
+ wave.onclick=e=>{if(!buf)return;pause();offset=e.offsetX/wave.clientWidth*s.seconds;startMix()}
+ const bar=create('mixer','div','','row')
+ const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b);return b}
+ const play=button('Play mix',()=>running?pause():startMix())
+ let reference=false,refButton,refBuffer
+ function monitor(useReference){
+  reference=useReference
+  if(!s.ai)return
+  refButton.textContent=reference?'Back to faders':'A · Mix reference'
+  refButton.setAttribute('aria-pressed',String(reference))
+  if(!gains.length)return
+  gains.forEach((g,i)=>{
+   const value=i===3?Number(reference):reference?0:controls[i].value/100
+   g.gain.setTargetAtTime(value,ctx.currentTime,.004)
+  })
+ }
+ const reset=button('Reset levels',()=>set(-1))
+ if(s.ai){
+  refButton=button('A · Mix reference',()=>monitor(!reference))
+  refButton.disabled=true
+  button('M&E only',()=>{set(-1);controls[0].value=0;controls[0].oninput()})
+  $('bookSide').firstElementChild.textContent='EFFECTS · PEAK WINDOWS'
+  const links=create('assets','div','','controls')
+  for(const track of ['Mix',...names,'ME','Residual']){
+   const link=document.createElement('a');link.textContent=(track==='ME'?'M&E':track)+' ↓';link.href=id+'/'+track+'.wav';link.download=track+'.wav';links.append(link)
+  }
+  $('excerpt').textContent='Source start '+(s.source_in_s||0)+' s · Cue times relative to excerpt · '+s.engine+' · '+s.elapsed_s+' s processing · Residual '+s.residual_relative_db+' dB relative to mix'
+ }
+ const save=button('Export mix ↓',download)
+ play.disabled=save.disabled=true
+ const meter=create('mixer','small','Loading WAV tracks…')
+ const scrub=create('mixer','input','');scrub.type='range';scrub.min=0;scrub.max=s.seconds;scrub.step=.01;scrub.value=0;scrub.style.width='100%';scrub.ariaLabel='Position'
+ let limit=s.seconds
+ function update(){
+  if(running)offset=Math.max(0,ctx.currentTime-origin)
+  if(running&&offset>=limit){pause();offset=limit>=s.seconds?0:limit}
+  if(buf)waveform()
+  scrub.value=offset
+  if(buf)meter.textContent=offset.toFixed(2)+' / '+s.seconds.toFixed(2)+' s'
+ }
+ function pause(){
+  if(running)offset=Math.max(0,ctx.currentTime-origin)
+  running=false;nodes.forEach(n=>n.stop());nodes=[];play.textContent='Play mix'
+ }
+ function startMix(end=s.seconds){
+  limit=end
+  if(!buf||dead)return
+  direct.pause();ctx.resume().catch(()=>meter.textContent='Mixer unavailable. Try direct WAV playback.')
+  if(offset>=s.seconds)offset=0
+  const t=ctx.currentTime+.02;origin=t-offset
+  nodes=(refBuffer?[...buf,refBuffer]:buf).map((b,i)=>{const n=ctx.createBufferSource();n.buffer=b;n.connect(gains[i]);n.start(t,offset,limit-offset);return n})
+  running=true;play.textContent='Pause'
+ }
+ scrub.oninput=()=>{const was=running;pause();offset=+scrub.value;if(was)startMix();update()}
+ function set(i){controls.forEach((c,j)=>{c.value=i===-1||i===j?100:0;c.oninput()})}
+ names.forEach((name,i)=>{
+  const row=create('mixer','div','','row')
+  const label=document.createElement('strong');label.textContent=name;label.style.minWidth='105px'
+  const c=document.createElement('input');c.type='range';c.value=100;c.ariaLabel=name+' level';c.style.flex='1'
+  const out=document.createElement('small'),b=document.createElement('button')
+  b.textContent='Solo';b.onclick=()=>{set(i);if(!running&&buf)startMix()}
+  c.oninput=()=>{out.textContent=c.value+'%';if(s.ai)monitor(false);else if(gains[i])gains[i].gain.value=c.value/100}
+  controls.push(c);row.append(label,c,out,b);c.oninput()
+ })
+ const msg=create('mixer','p',s.ai?'Play M&E only, then toggle A · Mix reference at the same position. Listen for intelligible speech and missing ambience. Levels and effect peaks alone cannot identify voice leakage. Export always uses the three faders.': '100% on all three tracks restores the reference. Solo a track or click an attack to listen from its cue.')
+ for(const cue of s.cues){
+  const b=create('pages','button',cue.id+' · '+cue.peak_s.toFixed(3)+' s · '+cue.attack_peak_dbfs+' dBFS','card')
+  b.dataset.cue=cue.id; b.onclick=()=>{if(!buf)return;pause();set(2);offset=cue.start_sample/s.rate;startMix(cue.end_exclusive/s.rate)}
+  const link=create('pages','a','Download excerpt ↓');link.href=id+'/'+cue.id+'.wav';link.download=cue.id+'.wav'
+ }
+ function download(){
+  const n=s.samples,arr=new Float32Array(n*2)
+  let peak=0
+  for(let ch=0;ch<2;ch++)buf.forEach((b,i)=>{
+    const data=b.getChannelData(ch),vol=controls[i].value/100
+    for(let j=0;j<n;j++)arr[2*j+ch]+=data[j]*vol
+  })
+  for(const v of arr)peak=Math.max(peak,Math.abs(v))
+  const gain=1/Math.max(1,peak)
+  const wav=new DataView(new ArrayBuffer(44+n*4))
+  for(const [i,t] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])for(let j=0;j<t.length;j++)wav.setUint8(i+j,t.charCodeAt(j))
+  for(const [i,v] of [[4,36+n*4],[16,16],[24,48000],[28,192000],[40,n*4]])wav.setUint32(i,v,true)
+  for(const [i,v] of [[20,1],[22,2],[32,4],[34,16]])wav.setUint16(i,v,true)
+  for(let j=0;j<arr.length;j++)wav.setInt16(44+j*2,Math.round(32767*arr[j]*gain),true)
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));a.download=id+'-mix-'+controls.map(c=>c.value).join('-')+'.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  msg.textContent='Exported 48 kHz / 16-bit WAV · '+(20*Math.log10(gain)).toFixed(2)+' dB safety gain'
+ }
+ const timer=setInterval(update,100)
+ disposeAudio=()=>{direct.pause();dead=true;clearInterval(timer);pause();ctx?.close();disposeAudio=()=>{}}
+ show('desk')
+ try{
+  ctx=new AudioContext({sampleRate:48000})
+  const playback=s.ai?[...names,"Mix"]:names
+  gains=playback.map(()=>{let g=ctx.createGain();g.connect(ctx.destination);return g})
+  controls.forEach(c=>c.oninput())
+  Promise.all(playback.map(async name=>ctx.decodeAudioData(await (await fetch(id+'/'+name+'.wav')).arrayBuffer()))).then(v=>{
+   if(dead)return
+   if(v.some(b=>b.length!==s.samples||b.sampleRate!==s.rate))throw Error('Check sample count')
+   if(s.ai){refBuffer=v.pop();refButton.disabled=false}
+   const signal=(refBuffer||v[0]).getChannelData(0)
+   peaks=Array.from({length:320},(_,j)=>{
+    let peak=0
+    for(let i=Math.floor(j*signal.length/320);i<Math.floor((j+1)*signal.length/320);i+=4)peak=Math.max(peak,Math.abs(signal[i]))
+    return Math.max(1,Math.sqrt(peak)*60)
+   })
+   buf=v;play.disabled=save.disabled=false
+  }).catch(()=>meter.textContent='Audio preview unavailable. Download the WAV tracks.')
+ }catch{meter.textContent='Use the WAV download for playback.'}
+}
+for(const [name,mode] of [['pressPick','pick'],['pressDemo','sample'],['pressCompare','compare']]){
+ $(name).onclick=()=>{
+  const opts={}
+  for(const k of ['ppi','bleed','safe']){
+   $(k).required=true
+   if(!$(k).reportValidity())return
+   opts[k]=Number($(k).value)
+  }
+  start(['print',mode,$('lang').value,$('allow').value,opts])
+ }
+}
+function renderPages(s){
+ $('bookSide').firstElementChild.textContent='PAGE INDEX'
+ $('bookImage').hidden=false
+ $('mixer').hidden=true
+ $('desk').classList.remove('splitMode')
+ for(const el of document.querySelectorAll('.layout>div>section,aside>div:not(:last-child)'))el.hidden=true
+ $('bookSide').hidden=$('bookPanel').hidden=false
+ $('movie').hidden=true
+ $('id').textContent=key+' / '+s.kind.toUpperCase()
+ $('name').textContent=s.items.M.name
+ const kit=s.kind==='catalog'&&s.pages[0].assets
+ $('project').textContent=s.kind==='print'?'Copy review + CSV ↓':kit?'Images + copy + CSV ↓':'Text + page inventory ↓'
+ $('project').href=key+'/project.zip'
+ $('summary').textContent=s.pages.length+' pages · '+s.pages.filter(p=>p.flags.length).length+' flagged · Needs review'
+ $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task)
+ $('pages').replaceChildren()
+ if(s.comparison?.previous_pages)$('summary').textContent+=' · Compared by page position with '+s.comparison.previous_pages+' previous pages · '+s.comparison.removed_tail+' unmatched prior positions'
+ if(s.kind==='print')$('summary').textContent+=' · '+s.language+' · '+s.copy_count+' copy leads'
+ $('bookLimits').textContent=s.warnings.join(' ')
+ let first
+ for(const p of s.pages){
+  const b=create('pages','button',p.id+' · '+(p.headings[0]||p.products[0]?.join('   ')||p.words+' words'),'card')
+  b.dataset.ref=p.id;const sub=document.createElement('small');sub.textContent=p.flags.join(' · ')||p.origin;b.append(sub)
+  if(p.flags.length){sub.style.color='#ffcb89';first??=b}
+  b.onclick=()=>{
+   for(const el of $('pages').children)el.classList.toggle('active',el===b)
+   $('assets').replaceChildren()
+   $('leads').replaceChildren()
+   if(p.copy_findings){
+    for(const finding of p.copy_findings){
+     const row=create('leads','article','')
+     const label=document.createElement('small')
+     label.textContent=finding.kind+' · TXT line '+finding.line
+     const mark=document.createElement('mark')
+     mark.textContent=finding.token.trim()||'␣'
+     const pos=finding.index
+     row.append(label,finding.context.slice(0,pos),mark,finding.context.slice(pos+finding.token.length))
+     if(finding.suggestions.length){
+      const opt=document.createElement('strong');opt.textContent='  →  '+finding.suggestions[0];row.append(opt)
+     }
+    }
+    if(!p.total_leads)create('leads','small','No copy leads returned. Check text coverage before printing.')
+    if(p.total_leads>30)create('leads','small','See the CSV for all findings.')
+   }
+   if(p.prepress){
+    const q=p.prepress
+    const note=t=>create('leads','article',t)
+    create('leads','h3','Print checks')
+    for(const flag of p.flags)if(!flag.endsWith('copy leads'))note(flag)
+    if(q.bleed_mm_LBRT)note('Bleed L / B / R / T · '+q.bleed_mm_LBRT.join(' / ')+' mm · '+(q.spaces.join(', ')||'Color unknown'))
+    for(const [type,val,ok] of q.contacts)note(type+' · '+val+(ok?' · Format only':' · Verify'))
+    for(const c of q.codes)note(c.format+' · '+c.payload+' · Destination unverified')
+    if(q.code_status)note(q.code_status)
+    if(q.text_delta?.length)create('leads','pre',q.text_delta.join('\n')).style.whiteSpace='pre-wrap'
+   }
+   for(const f of (s.kind==='print'?[]:p.assets||[])){
+    let link=create('assets','a','');link.href=key+'/'+f;link.download=f
+    const im=document.createElement('img');im.src=link.href;im.alt=f;link.append(im,'Download image ↓')
+    if(p.same_image_as?.[f])create('assets','small','Identical PNG to '+p.same_image_as[f])
+   }
+   for(const c of (s.kind==='print'?[]:p.cards||[])){
+    const box=create('assets','article','')
+    const heading=document.createElement('strong');heading.textContent=[c.name_estimate,c.sku,c.price].filter(Boolean).join(' · ')
+    const note=document.createElement('small');note.textContent=c.image_candidate?'Check image and copy against the page':'Image association needs review'
+    box.append(heading,'\n'+c.copy_estimate+'\n',note)
+   }
+   $('bookImage').src=key+'/'+p.id+'.jpg'
+   $('pageTitle').textContent=p.id+' · '+p.origin+' · '+p.words+' words'
+   $('excerpt').textContent=p.excerpt||'No readable text'
+  }
+ }
+ ;(first||$('pages').firstChild).click()
+ show('desk')
+}
+$('docPick').onclick=()=>{
+ const lo=$('docMin'),hi=$('docMax')
+ if(!lo.reportValidity()||!hi.reportValidity())return
+ if(lo.value&&!hi.value||+lo.value>+hi.value){$('status').textContent='Enter a maximum at least as large as the minimum.';return}
+ start(['documentary',$('docLang').value,hi.value?[+lo.value,+hi.value]:null,$('editorial').checked])
+}
+function docDesk(s){
+ $('desk').classList.remove('splitMode')
+ for(const el of document.querySelectorAll('.layout>div>section,aside>div:not(:last-child)'))el.hidden=true
+ $('bookSide').hidden=$('bookPanel').hidden=false
+ $('movie').hidden=$('bookImage').hidden=$('mixer').hidden=true
+ $('id').textContent=key+' / DOCUMENTARY INTELLIGENCE'
+ $('name').textContent=s.editorial?'Editorial Intelligence':'Find the story'
+ $('summary').textContent=Object.keys(s.items).length+' sources  ·  '+s.quotes.length+' transcript segments  ·  '+s.reuse.length+' reuse leads  ·  24 fps proxies  ·  Needs review'
+ $('project').href=key+'/project.zip';$('project').textContent='Source kit ↓'
+ $('bookSide').firstElementChild.textContent='SOURCE INVENTORY'
+ $('pageTitle').textContent='Transcript & selects'
+ for(const k of ['pages','leads','assets'])$(k).replaceChildren()
+ $('excerpt').textContent=s.reuse.map(m=>m.kind+' · '+m.first+' @ '+m.first_s+' s ↔ '+m.second+' @ '+m.second_s+' s · '+m.seconds+' s').join('\n')
+ $('bookLimits').textContent=s.warnings.join(' ')
+ const player=create('leads','video','')
+ player.controls=true;player.style.cssText='display:block;background:#06080c;width:100%;height:175px'
+ const now=create('leads','small','Choose a quote or source')
+ if(s.target_seconds)$('summary').textContent+=' · Agent target '+s.target_seconds.join('–')+' s'
+ const goal=create('assets','input','');goal.id='briefGoal';goal.placeholder='Perplexity brief · e.g. Cut a 15-second intro from the two narrations';goal.maxLength=220;goal.value=s.suggested_brief||'';goal.style.width='100%'
+ $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task.replace('Build a concise non-repetitive paper edit around the main topic. Compare alternate takes.',()=>goal.value.trim()||'Build a concise non-repetitive paper edit around the main topic. Compare alternate takes.'))
+ function audition(parent,title,file){
+  const header=document.createElement('strong');header.textContent=title
+  const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=key+'/'+file
+  audio.style.cssText='width:100%;height:36px'
+  audio.onplay=()=>{player.pause();for(const other of $('assets').querySelectorAll('audio'))if(other!==audio)other.pause()}
+  parent.append(header,audio)
+  return audio
+ }
+ if(s.editorial){
+  $('pageTitle').textContent='Word edit · 24 fps'
+  $('bookLimits').textContent='Estimated word boundaries. Check omitted context, voice changes and breath candidates by ear. The WAV audition uses up to 8 ms of tail overlap. EDL and XML retain hard cuts. '+s.warnings.join(' ')
+  if(s.baseline){
+   const zone=create('assets','div','');zone.style.width='100%'
+   audition(zone,'A · Previous cut · '+(s.baseline.frames/24).toFixed(2)+' s','previous.wav')
+   const warn=document.createElement('small');warn.style.color='#ffcb89';warn.textContent=s.baseline.checks.blocks.join(' / ');zone.append(warn)
+   if(s.local_candidate){
+    audition(zone,'Word edit · 14.25 s · local comparison','sentence.wav')
+    audition(zone,'Full explanation · '+s.local_candidate+' · local comparison','candidate.wav')
+   }
+  }
+ }
+ const input=create('assets','input','');input.type='search';input.placeholder='Search words, voice or source';input.style.flex='1'
+ const filter=create('assets','select','');filter.add(new Option('All sources',''))
+ const clear=create('assets','button','Reset filters')
+ const tray=create('assets','div','','controls');tray.style.width='100%'
+ const list=create('assets','div','');list.style.cssText='width:100%;max-height:440px;overflow:auto'
+ const chosen=new Set(),index=new Map(s.quotes.map(q=>[q.id,q]))
+ const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ let handle,queue=[],token=0
+ function listen(k,q){
+  const id=++token
+  clearTimeout(handle);player.pause()
+  for(const a of $('assets').querySelectorAll('audio'))a.pause()
+  const m=s.items[k]
+  now.textContent=k+' · '+m.name+(q?' · '+q.tc+' → '+q.out:'')
+  player.style.height=m.video?'205px':'56px'
+  player.src=key+'/'+k+'.webm'
+  player.onloadedmetadata=()=>{
+   if(token!==id)return
+   player.currentTime=q?q.start/24:0
+   player.play().catch(()=>{if(id===token)now.textContent+=' · Press play'})
+   function watch(){
+    if(id!==token||!q)return
+    if(player.currentTime>=q.end/24||player.ended){
+     player.pause()
+     if(queue.length){const next=queue.shift();listen(next.source,next)}
+    }else handle=setTimeout(watch,30)
+   }
+   watch()
+  }
+ }
+ disposeAudio=()=>{token++;clearTimeout(handle);player.pause();player.removeAttribute('src');player.load();disposeAudio=()=>{}}
+ for(const [k,m] of Object.entries(s.items)){
+  const id=m.alias||k
+  if(!m.alias)filter.add(new Option(k,k))
+  const b=create('pages','button',k+' · '+m.name,'card')
+  const note=document.createElement('small')
+  note.textContent=m.seconds.toFixed(2)+' s · '+(m.alias?'Duplicate of '+id:s.quotes.filter(q=>q.source===k).length+' segments')+' · '+m.sha.slice(0,10)+' · Rights unknown '+m.issues.join(' ')
+  if(m.acoustics)note.textContent+=' · '+m.acoustics.pauses.length+' pauses · '+m.acoustics.possible_breaths.length+' breath leads'
+  b.append(note);b.onclick=()=>{filter.value=id;input.value='';draw();queue=[];listen(id)}
+ }
+ function play(ids){queue=ids.map(id=>index.get(id));const q=queue.shift();if(q)listen(q.source,q)}
+ const btn=(parent,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;parent.append(b);return b}
+ function draw(){
+  tray.replaceChildren();list.replaceChildren()
+  const ids=[...chosen]
+  if(ids.length){
+   const frames=ids.reduce((total,id)=>total+index.get(id).end-index.get(id).start,0)
+   btn(tray,'Play '+ids.length+' selects · '+(frames/24).toFixed(2)+' s',()=>play(ids))
+   if(s.target_seconds&&(frames<24*s.target_seconds[0]||frames>24*s.target_seconds[1]))tray.append('Outside agent target')
+   btn(tray,'Export selects ↓',async e=>{
+    const id=key,b=e.currentTarget;b.disabled=true
+    try{
+     const r=await (await fetch('start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(['manual',id,ids])})).json()
+     if(!r.ready)throw Error(r.error)
+     const a=document.createElement('a');a.download='selects.zip';a.href=id+'/manual.zip';a.click()
+    }catch(err){now.textContent=err.message}finally{b.disabled=false}
+   })
+   if(s.editorial)for(const id of ids)btn(tray,id+' ×',()=>{chosen.delete(id);draw()})
+   btn(tray,'Clear selects',()=>{chosen.clear();draw()})
+  }
+  const words=fold(input.value).split(/\s+/)
+  for(const q of s.quotes){
+   if(filter.value&&q.source!==filter.value)continue
+   if(!words.every(w=>fold([q.text,q.id,q.speaker,q.source,s.items[q.source].name].join(' ')).includes(w)))continue
+   const line=document.createElement('div');line.className='row';line.style.cssText='border-top:1px solid #39414c;padding:9px 0'
+   const b=btn(line,q.id+' · '+q.source+' · '+q.tc+' – '+q.out+' · '+q.speaker+' ?\n'+q.text,()=>play([q.id]))
+   b.style.cssText='flex:1;text-align:left;white-space:pre-line;background:transparent;border:none'
+   const chosenBtn=btn(line,chosen.has(q.id)?'✓ '+(ids.indexOf(q.id)+1):'+',()=>{if(chosen.has(q.id))chosen.delete(q.id);else if(chosen.size<40)chosen.add(q.id);else now.textContent='Up to 40 quotes per edit';draw()})
+   if(s.editorial&&q.words?.length){
+    const details=document.createElement('details');details.style.width='100%'
+    const title=document.createElement('summary');title.textContent='Edit words · '+q.words.length;title.style.cursor='pointer';details.append(title)
+    const wordBtns=[];let anchor=null
+    q.words.forEach((w,i)=>{
+     const chip=btn(details,w.word,()=>{
+      if(anchor===null){anchor=i;chip.style.color='#bffa76';title.textContent='Choose the other end · click again for one word';return}
+      const l=Math.min(i,anchor),h=Math.max(i,anchor),start=q.words[l].start,end=q.words[h].end
+      if(start>=end){now.textContent='No timed span. Include another word.';anchor=null;return}
+      const id=q.id+':'+(l+1)+'-'+(h+1)
+      if(chosen.size>=40)return
+      index.set(id,{...q,id,start,end});chosen.add(id);queue=[];listen(q.source,index.get(id));draw()
+     })
+     chip.title=(w.start/24).toFixed(2)+'–'+(w.end/24).toFixed(2)+' s';chip.style.padding='4px';wordBtns.push(chip)
+    })
+    const m=s.items[q.source].acoustics
+    const note=document.createElement('small');note.style.display='block'
+    const times=ranges=>ranges.filter(([a,b])=>b>=q.start&&a<=q.end).map(([a,b])=>(a/24).toFixed(2)+'–'+(b/24).toFixed(2)).join(', ')||'none'
+    note.textContent='Pauses (s) '+times(m.pauses)+' · Possible breaths (s) '+times(m.possible_breaths)
+    details.append(note);line.append(details)
+   }
+   chosenBtn.ariaLabel='Select '+q.id;list.append(line)
+  }
+  if(!list.children.length)list.textContent='No transcript matches. Try another source or clear the search.'
+ }
+ clear.onclick=()=>{input.value=filter.value='';draw()}
+ input.oninput=filter.onchange=draw
+ show('desk');draw()
+ s.showSelects=selection=>{
+  if(!selection||$('agentEdit'))return
+  const panel=create('assets','div','','controls');panel.id='agentEdit';panel.style.order='-1'
+  if(selection.checks){
+   const old=s.baseline?.checks
+   const cut=audition(panel,'B · Perplexity · '+selection.seconds.toFixed(2)+' s · '+selection.ids.join(' → '),'selects.wav')
+   let cursor=0
+   for(const [i,q] of (selection.segments||[]).entries()){
+    const next=selection.segments[i+1]
+    cursor+=q.end-q.start
+    if(!next||q.source===next.source&&q.end===next.start)continue
+    const at=cursor/selection.fps
+    btn(panel,'Listen to join · '+at.toFixed(2)+' s',()=>{
+     cut.currentTime=Math.max(0,at-1.5)
+     cut.play().catch(()=>{now.textContent='Press play on the selected cut.'})
+    })
+   }
+   const note=document.createElement('small')
+   note.textContent='Context flags '+(old?old.blocks.length+' → ':'')+selection.checks.blocks.length+' · '+selection.checks.review.join(' · ')
+   panel.append(note)
+  }else btn(panel,'Play Perplexity cut · '+(selection.frames/24).toFixed(1)+' s',()=>play(selection.ids))
+  const a=document.createElement('a');a.href=key+'/selects.zip';a.download='Perplexity-selects.zip';a.textContent='EDL · XML · SRT · proxies ↓';panel.append(a)
+ }
+}
+
+function render(){
+ const s=data,m=s.items.M
+ $('agent').textContent='Drag to Perplexity ↗'
+ $('instructions').textContent='Drop in Local chat and send. Return here for the recommendation.'
+ $('annotated').hidden=!(s.kind==='print'&&s.settings)
+ $('annotated').href=key+'/annotated.pdf'
+ const art=s.mode==='art'
+ $('desk').classList.toggle('designMode',art||s.mode==='publication'||s.mode==='audio')
+ if(s.mode==='documentary'){$('desk').classList.add('designMode');return docDesk(s)}
+ if(s.mode==='audio')return audioDesk(s)
+ if(s.mode==='publication')return renderPages(s)
+ $('project').textContent='Project files ↓'
+ if(art){
+  $('desk').classList.remove('splitMode');$('movie').hidden=true
+  for(const el of document.querySelectorAll('.layout>div>section,aside>div:not(:last-child)'))el.hidden=true
+  $('designPanel').hidden=$('designSide').hidden=false
+  return renderDesign(s)
+ }
+ $('id').textContent=key+'   /   '+m.width+' × '+m.height+'   /   '+s.fps.toFixed(3)+' fps'
+ $('name').textContent=m.name
+ const master=s.mode==='split'
+ $('desk').classList.toggle('splitMode',master)
+ $('movie').hidden=master
+ for(let el of document.querySelectorAll('.layout>div>section,aside>div:not(:last-child)'))el.hidden=master
+ $('splitPanel').hidden=$('segments').hidden=!master;$('designPanel').hidden=$('designSide').hidden=true
+ $('bookPanel').hidden=$('bookSide').hidden=true
+ if(master)return renderSplit(s)
+ $('summary').textContent=s.cuts.filter(c=>c.status==='matched').length+' of '+s.cuts.length+' segments matched · '+s.graphics.length+(s.graphics.length===1?' text layer · ':' text layers · ')+s.frames_checked+' preview frames checked · Needs review'
+ $('project').href=key+'/project.zip';$('movie').href=key+'/rebuilt.mp4'
+ for(let id of ['cuts','titles','graphics','matches'])$(id).replaceChildren()
+ let pos=0
+ for(let g of s.graphics){
+ let b=create('titles','button',g.value,'graph');b.style.marginLeft=(g.start-pos)*100/m.count+'%';pos=g.end;b.style.width=(g.end-g.start)*100/m.count+'%';b.onclick=()=>jump(g.start)
+ create('graphics','small',g.id+' · F'+g.start+'–'+(g.end-1)+' · '+g.boxes.length+' keys')
+ let row=create('graphics','div','','edit'),field=document.createElement('input');field.value=g.value;field.maxLength=40;field.setAttribute('aria-label','Edit '+g.id);row.append(field)
+ let apply=document.createElement('button');apply.textContent='Rebuild →';apply.onclick=()=>start(['replace',key,g.id,field.value]);row.append(apply)
+ }
+ if(!s.graphics.length){create('titles','small','No text recovered');create('graphics','p','No stable light text found. Check the difference view.')}
+ else create('graphics','small','Estimated font and bounds. Rebuild saves a separate version.')
+ for(let w of s.warnings)create('graphics','p',w,'warning')
+ for(let c of s.cuts){
+ let ok=c.status==='matched',b=create('cuts','button',ok?c.source:'Gap',ok?'':'warn')
+ b.dataset.id=c.id;b.style.flex=(c.end-c.start)+' 1 0';b.onclick=()=>jump(c.start)
+ let a=create('matches','button',c.id+' · '+(ok?s.items[c.source].name:c.status),'card')
+ a.onclick=()=>jump(c.peak??c.start)
+ let lab=document.createElement('small');lab.textContent='F'+c.start+'–'+(c.end-1)+(ok?'   /   '+c.source+' ['+c.src_in+', '+(c.src_in+c.end-c.start)+')': '   /   '+c.reason);a.append(lab)
+ }
+ $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task)
+ difference(false);show('desk');jump(s.graphics[0]?.start??0)
+}
+async function refresh(){
+ const k=key
+ try{let s=await (await fetch(k+'/state')).json();if(k!==key)return
+ if(s.error)throw Error(s.error)
+ if(s.ready){
+  if(!data){data=s;render()}
+  if(s.mode==='documentary'){
+   data.showSelects(s.selection)
+   if(s.review&&s.selection&&$('agentEdit')&&!$('editorReview')){
+    const box=document.createElement('details')
+    box.id='editorReview'
+    box.style.cssText='width:100%;overflow-wrap:anywhere;white-space:pre-wrap'
+    const summary=document.createElement('summary')
+    summary.style.cssText='cursor:pointer;color:var(--lime);font-weight:700'
+    summary.textContent='Review saved · Read Perplexity notes'
+    box.append(summary,document.createTextNode(s.review.reason))
+    $('agentEdit').prepend(box)
+    $('summary').textContent='Needs your review · '+s.selection.frames+' frames at '+s.selection.fps+' fps · '+(s.selection.frames/s.selection.fps).toFixed(2)+' s'
+    $('pageTitle').textContent='Listen to the selected cut'
+   }
+   if(s.selection&&!s.review){
+    $('agent').textContent='Drag to Perplexity · Finish review ↗'
+    $('instructions').textContent='Cut saved. Only the written recommendation is pending.'
+    $('agent').ondragstart=e=>e.dataTransfer.setData('text/plain',s.task)
+   }
+  }
+  if(s.mode==='art'&&s.proof&&$('proofLink').hidden)proofReady(s.proof)
+  if(s.mode==='audio'&&s.ai&&s.is_staged){
+   let notes=$('stemNotes')
+   if(!notes){notes=document.createElement('div');notes.id='stemNotes';$('mixer').after(notes)}
+   notes.textContent=s.review?'Perplexity Local · Needs review':'Perplexity Local · Awaiting cue recommendations · You can listen now.'
+   const reason=s.review?.reason||''
+   const cited=new Set(reason.match(/\bFX\d{2}\b/g)||[])
+   const rows=s.cues.filter(c=>cited.has(c.id)).sort((a,b)=>a.start_sample-b.start_sample)
+   if(rows.length)notes.textContent='Perplexity Local · '+rows.length+' listening checks\nEffects solo · Measured times · Original note below'
+   for(const c of rows){
+    const line=reason.split(/[;\n]/).find(t=>t.includes(c.id))||''
+    const label=line.split('|')[1]?.trim()||line.match(/\) for ([^.\n]+)/)?.[1]||'Check by ear'
+    const time=n=>(n/s.rate).toFixed(2)
+    const jump=create('stemNotes','button','▶ '+c.id+' · '+time(c.start_sample)+'–'+time(c.end_exclusive)+' s · '+label)
+    jump.onclick=()=>{const target=document.querySelector('[data-cue="'+c.id+'"]');if(target)target.click()}
+   }
+  }
+  $('coverage').hidden=!s.coverage
+  if(s.coverage){
+   let c=s.coverage
+   $('coverage').textContent='Segment rows returned to Perplexity: '+c.returned+' / '+c.total+(s.review&&c.returned<c.total?' · Partial recommendation only.':'')
+  }
+  $('again').hidden=!(s.review&&s.mode==='publication')
+  $('again').onclick=()=>start(['again',key])
+  $('agent').hidden=$('instructions').hidden=!!s.review||(s.mode==='audio'&&s.ai&&s.is_staged)
+  if(window.consoleStatus)await window.consoleStatus(s,k)
+  $('review').textContent=s.review?.reason||''
+  if(s.review){
+    const out=$('review')
+    out.replaceChildren(document.createTextNode('Review saved · Needs review\n'))
+    for(const part of s.review.reason.split(/(\b[PLT]\d{3}\b)/g)){
+     const target=/^[PLT]\d{3}$/.test(part)&&document.querySelector('[data-ref="'+part+'"]')
+     if(!target){out.append(document.createTextNode(part));continue}
+     const go=document.createElement('button');go.className='citation';go.textContent=part
+     go.onclick=()=>{target.click();target.scrollIntoView({block:'nearest'})};out.append(go)
+    }
+    return
+  }
+ }else $('progress').textContent=s.message
+ timer=setTimeout(refresh,s.ready?3000:650)
+ }catch(e){show('landing');$('status').textContent=e.message}
+}
+function openCase(){disposeAudio();stop();clearTimeout(timer);key=location.hash.slice(1);data=null;$('status').textContent=''
+ if(/^rc-[a-f0-9]{10}$/.test(key)){show('waiting');refresh()}else show('landing')
+ fetch('recent').then(r=>r.json()).then(list=>{$('recent').length=1;for(let k of list)$('recent').add(new Option(k,k))})
+}
+async function start(args){
+ stop();clearTimeout(timer);show('waiting');$('progress').textContent=args[0]==='pick'?'Choose the master, then the originals…':'Preparing…'
+ try{let s=await (await fetch('start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)})).json();if(s.error)throw Error(s.error);window.newStudioCase=s.id;location.hash=s.id}
+ catch(e){openCase();$('status').textContent=e.message}
+}
+$('poster').onclick=()=>start(['poster']);$('artPick').onclick=()=>start(['art',$('oldText').value,$('newText').value]);$('split').onclick=()=>start(['split']);$('demo').onclick=()=>start(['demo']);$('pick').onclick=()=>start(['pick'])
+$('new').onclick=()=>{location.href='./?tab=home'};$('recent').onchange=e=>{if(e.target.value)location.href='./?tab=home#'+e.target.value}
+window.onhashchange=openCase;openCase()
+</script><script src="workspace.js"></script><script src="console.js"></script></html>
